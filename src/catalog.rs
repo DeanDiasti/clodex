@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 const MODELS_URL: &str = "https://chatgpt.com/backend-api/codex/models";
 /// The Codex client version the catalog is requested for. The service hides
 /// models that need a newer client, so this moves with the vendored backend.
-pub const CODEX_CLIENT_VERSION: &str = "0.159.0";
+pub const CODEX_CLIENT_VERSION: &str = "0.177.4";
 /// How long a fetched catalog is reused before it is checked again.
 const CACHE_TTL: Duration = Duration::from_secs(5 * 60);
 
