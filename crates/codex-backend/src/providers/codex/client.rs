@@ -4286,9 +4286,10 @@ mod tests {
     #[tokio::test]
     async fn dns_recovery_outlasts_the_ordinary_retry_budget() {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let failures = max_buffered_transport_attempts() as usize + 1;
         let dns = Arc::new(TransitionDns {
             attempts: std::sync::atomic::AtomicUsize::new(0),
-            failures: MAX_BUFFERED_TRANSPORT_ATTEMPTS as usize + 1,
+            failures,
             address: listener.local_addr().unwrap(),
         });
         let server = tokio::spawn(async move {
@@ -4308,7 +4309,10 @@ mod tests {
             stream.write_all(body).await.unwrap();
         });
         let client = dns_transition_client(dns.clone());
-        tokio::time::timeout(Duration::from_secs(20), async {
+        // Each DNS failure waits one recovery interval, so the deadline grows
+        // with the configured retry budget the failures must outlast.
+        let deadline = Duration::from_secs(20).max(DNS_RECOVERY_INTERVAL * (failures as u32 + 2));
+        tokio::time::timeout(deadline, async {
             let mut events = client
                 .stream_codex_http_events_with_monitor(
                     &buffered_test_request(),
@@ -4330,7 +4334,7 @@ mod tests {
         .unwrap();
         assert!(
             dns.attempts.load(std::sync::atomic::Ordering::SeqCst)
-                > MAX_BUFFERED_TRANSPORT_ATTEMPTS as usize
+                > max_buffered_transport_attempts() as usize
         );
     }
 
