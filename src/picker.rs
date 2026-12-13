@@ -346,6 +346,7 @@ mod tests {
     #[test]
     fn agent_names_are_lowercase_hyphenated() {
         assert_eq!(agent_name("codex", "gpt-5.6-Sol"), "codex-gpt-5-6-sol");
+        assert_eq!(agent_name("codex", "gpt-6.3-astra"), "codex-gpt-6-3-astra");
         assert_eq!(agent_name("", "claude-opus-5-5"), "claude-opus-5-5");
     }
 }

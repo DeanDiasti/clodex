@@ -7,6 +7,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Request the Codex model catalog as Codex 0.177.4 (was 0.159.0), so
+  `clodex models`, `/model` and the generated subagents offer the models that
+  need a newer client, such as GPT-6.3-Astra, GPT-6.2-Sol and GPT-6.2-Astra.
+  A catalog cached by an earlier Clodex is fetched again. Without configured
+  routes, the default role mapping follows the catalog's new top three models.
+
 ## [0.2.3] - 2026-10-26
 
 ### Fixed

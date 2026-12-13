@@ -342,7 +342,7 @@ fn replacing_the_binary_routes_new_sessions_to_a_new_deployment_and_drains_the_o
     fs::set_permissions(&auth, fs::Permissions::from_mode(0o600)).unwrap();
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
     fs::write(home.join("cache/codex-models.json"), serde_json::to_vec(&serde_json::json!({
-        "fetched_at_ms":now.as_millis() as u64,"client_version":"0.159.0",
+        "fetched_at_ms":now.as_millis() as u64,"client_version":"0.177.4",
         "catalog":{"models":[{"slug":"gpt-6-sol","display_name":"GPT","visibility":"list","supported_in_api":true,"context_window":200000}]}
     })).unwrap()).unwrap();
     fs::write(
