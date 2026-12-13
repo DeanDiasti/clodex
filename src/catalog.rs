@@ -463,4 +463,75 @@ mod tests {
         assert_eq!(models.len(), 1);
         assert_eq!(models[0].slug, "internal-higher");
     }
+
+    #[test]
+    fn a_catalog_cached_as_codex_0_159_is_fetched_again() {
+        // Codex 0.159.0 is not offered the models that need Codex 0.177, so a
+        // catalog cached by an older Clodex must not hide them.
+        let directory = std::env::temp_dir().join(format!(
+            "clodex-catalog-older-{}-{}",
+            std::process::id(),
+            now_ms()
+        ));
+        let path = directory.join("codex-models.json");
+        let older = CachedCatalog {
+            fetched_at_ms: now_ms(),
+            client_version: "0.159.0".to_string(),
+            etag: None,
+            catalog: serde_json::json!({"models": []}),
+        };
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(&path, serde_json::to_vec(&older).unwrap()).unwrap();
+
+        assert!(read_cache(&path).is_none());
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn routes_a_codex_0_177_catalog() {
+        let catalog: Catalog = serde_json::from_value(serde_json::json!({"models": [
+            {"slug": "gpt-6.3-astra", "display_name": "GPT-6.3-Astra", "visibility": "list",
+             "supported_in_api": true, "priority": 1, "context_window": 272_000,
+             "max_context_window": 872_000, "effective_context_window_percent": 95,
+             "use_responses_lite": true, "additional_speed_tiers": ["fast"],
+             "supported_reasoning_levels": [
+                 {"effort": "max", "description": "Maximum reasoning depth"},
+                 {"effort": "ultra"}, {"effort": "persistent"}],
+             "input_modalities": ["text", "image", "audio"],
+             "service_tiers": [{"id": "priority", "name": "Fast"}]},
+            {"slug": "gpt-6.2-sol", "display_name": "GPT-6.2-Sol", "visibility": "list",
+             "supported_in_api": true, "priority": 2, "context_window": 500_000,
+             "max_context_window": 872_000, "use_responses_lite": true,
+             "additional_speed_tiers": ["fast", "ultrafast"],
+             "service_tiers": [{"id": "priority"}, {"id": "ultrafast"}]},
+            {"slug": "gpt-6.2-astra", "display_name": "GPT-6.2-Astra", "visibility": "list",
+             "supported_in_api": true, "priority": 3, "context_window": 272_000},
+            {"slug": "gpt-reserve", "display_name": "GPT-Reserve", "visibility": "hide",
+             "supported_in_api": true, "priority": 4},
+            {"slug": "gpt-6.1-terra", "display_name": "GPT-6.1 Terra", "visibility": "list",
+             "supported_in_api": true, "priority": 5}
+        ]}))
+        .unwrap();
+
+        let models = catalog.routable_models();
+        let slugs: Vec<_> = models.iter().map(|model| model.slug.as_str()).collect();
+        assert_eq!(
+            slugs,
+            [
+                "gpt-6.3-astra",
+                "gpt-6.2-sol",
+                "gpt-6.2-astra",
+                "gpt-6.1-terra"
+            ]
+        );
+        assert_eq!(models[0].usable_context_window(), Some(828_400));
+        assert_eq!(models[0].use_responses_lite, Some(true));
+        let efforts: Vec<_> = models[0]
+            .supported_reasoning_levels
+            .iter()
+            .map(|level| level.effort.as_str())
+            .collect();
+        assert_eq!(efforts, ["max", "ultra", "persistent"]);
+        assert_eq!(models[1].additional_speed_tiers, ["fast", "ultrafast"]);
+    }
 }
