@@ -7,6 +7,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `codex.transportMaxRetries` (or `CCP_CODEX_TRANSPORT_MAX_RETRIES`) sets how
+  many times a Codex request is re-sent after a transport failure on the HTTP
+  transport. The default rises from 3 to 8.
+
 ## [0.2.3] - 2026-10-26
 
 ### Fixed
